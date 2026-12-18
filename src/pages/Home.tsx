@@ -5,6 +5,7 @@ import KineticHeading from '../components/KineticHeading'
 import Marquee from '../components/Marquee'
 import HeroVisual from '../components/HeroVisual'
 import ContactForm from '../components/ContactForm'
+import StudioSound from '../components/StudioSound'
 import { CONTACT_EMAIL } from '../lib/contact'
 import '../styles/content-studio.css'
 
@@ -31,6 +32,7 @@ export default function Home() {
               <HashLink to="/#contact" className="btn btn--cherry btn--lg">Pitch us a product <span className="arrow">→</span></HashLink>
               <Link to="/work/" className="hero__link">See creative concepts <span className="arrow">→</span></Link>
             </div>
+            <StudioSound />
           </div>
           <HeroVisual />
         </div>

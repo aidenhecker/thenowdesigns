@@ -1,18 +1,42 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const POSTER = '/img/studio-cherry.webp'
 const FILM = '/video/the-now-exploded-frame.mp4'
 
 export default function HeroVisual() {
+  const frame = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
+  const attempted = useRef(false)
   const [hasPlayed, setHasPlayed] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [ended, setEnded] = useState(false)
   const [failed, setFailed] = useState(false)
 
+  useEffect(() => {
+    const card = frame.current
+    const clip = video.current
+    const network = navigator as Navigator & { connection?: { saveData?: boolean } }
+    if (!card || !clip || typeof IntersectionObserver === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      network.connection?.saveData) return
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting || entry.intersectionRatio < .28 || attempted.current) return
+      attempted.current = true
+      observer.disconnect()
+      clip.muted = true
+      clip.src = FILM
+      // Autoplay policies can still refuse playback; the poster and Play stay visible.
+      void clip.play().catch(() => {})
+    }, { threshold: .28 })
+    observer.observe(card)
+    return () => observer.disconnect()
+  }, [])
+
   async function toggleFilm() {
     const clip = video.current
     if (!clip) return
+    attempted.current = true
     if (!clip.paused) {
       clip.pause()
       return
@@ -33,7 +57,7 @@ export default function HeroVisual() {
 
   return (
     <figure className="hero__visual hero__media" data-reveal data-d="2">
-      <div className="hero__frame hero__frame--video studio-moment">
+      <div ref={frame} className="hero__frame hero__frame--video studio-moment">
         <img className="hero__video" src={POSTER}
           alt="Cherries suspended around a frame of red light" fetchPriority="high" />
         <video id="studio-hero-film" aria-label="Exploded view of the cherry frame"

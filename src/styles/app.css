@@ -482,3 +482,15 @@ html.lenis body { height: auto; }
 @media (max-width: 640px) {
   .mid-cta__wrap { flex-direction: column; align-items: flex-start; gap: 18px; }
 }
+
+/* Keep the text and cherry together when the actual display font loads. */
+.nav .brand { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; gap: 8px; }
+.nav .brand-wordmark { display: block; white-space: nowrap; line-height: 1.12; }
+.nav .brand-dot { flex: none; margin-left: 0; }
+.nav .nav-toggle { flex-shrink: 0; }
+@media (max-width: 760px) {
+  .nav .brand { font-size: clamp(.82rem, 4.25vw, 1.12rem); }
+}
+@media (max-width: 350px) {
+  .nav .brand-dot { display: none; }
+}

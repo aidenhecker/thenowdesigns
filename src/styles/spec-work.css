@@ -1,0 +1,17 @@
+.spec-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px)}
+@media(max-width:860px){.spec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.spec-grid{grid-template-columns:minmax(0,1fr);gap:36px}}
+.spec-media{aspect-ratio:9/16;background:#1b111a;border-radius:16px;isolation:isolate;}
+.spec-grid .work-card:hover .spec-media,.spec-grid .work-card:hover .spec-media img{transform:none}
+.spec-grid .spec-media--poster img{object-fit:contain;background:#1b1028}
+.spec-video{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;pointer-events:none}
+.spec-video.is-shown{opacity:1;pointer-events:auto}
+.spec-play{position:absolute;right:14px;bottom:38px;font:inherit;font-size:.86rem;min-height:44px;border:1px solid #ffffffb0;border-radius:99px;padding:8px 14px;color:white;background:#240c1def;cursor:pointer}
+.spec-play:hover,.spec-play:focus-visible{background:#702641}
+.spec-play:focus-visible{outline:2px solid white;outline-offset:3px}
+.spec-player-error{position:absolute;inset:auto 12px 10px;color:#fff;background:#230818;padding:6px}
+.spec-grid .spec-idea{font-weight:700;margin:0 0 6px}
+.spec-details{margin-top:14px}
+.spec-details summary,.spec-story{font-size:.9rem;font-weight:700;cursor:pointer}
+.spec-details p{margin-top:6px}
+.spec-story{align-self:flex-start;text-decoration:underline;margin-top:12px}

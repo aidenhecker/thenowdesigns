@@ -52,3 +52,6 @@
 .studio-film-caption{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-block:8px 0;text-align:center}
 .studio-film-caption__note{font-size:.75rem;color:#513842}
 @media(prefers-reduced-motion:reduce){.studio-hero .studio-moment .hero__video{animation:none}}
+
+.studio-scroll-frame { display: block; }
+@media(prefers-reduced-motion:reduce){.studio-scroll-frame {display:none}}

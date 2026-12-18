@@ -27,9 +27,10 @@ browser.
 
 ## Hero film and contact validation
 
-The homepage shows a static poster first. The silent Blender film plays once
-when it enters view, unless reduced motion or data saver is enabled. Manual
-playback remains available independently of the optional soundtrack.
+The homepage shows a static poster first. A small sheet of Blender frames
+loads near the viewport; scroll position selects the frame forward or backward.
+Reduced-motion and data-saver users keep the still plus manual video playback.
+The full video and soundtrack remain separate, opt-in controls.
 
 The inquiry form runs a small C++ validator compiled to WebAssembly on the first
 submit attempt. If the module or WebAssembly is unavailable, the TypeScript

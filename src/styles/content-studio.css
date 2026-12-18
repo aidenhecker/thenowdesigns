@@ -19,3 +19,17 @@
  .studio-hero .display[data-kinetic].in .kl {transform:none}
 }
 @media(max-width:760px){.studio-hero .hero__frame.studio-moment{aspect-ratio:16/10}}
+.hero--split.studio-hero {background:radial-gradient(ellipse at 82% 34%,#ffe2dc 0,transparent 52%),#f7f2ee;}
+.hero--split.studio-hero .hero__visual {margin-top:0}
+@media(min-width:900px){
+ .hero--split.studio-hero .hero__grid{grid-template-columns:1fr 1.08fr;max-width:1260px;gap:clamp(28px,5vw,84px)}
+ .hero--split.studio-hero .hero__copy{text-align:left}
+ .hero--split.studio-hero h1,.hero--split.studio-hero .lead{margin-inline:0}
+ .hero--split.studio-hero .hero__cta{justify-content:flex-start}
+ .hero--split.studio-hero .hero__media{width:100%;max-width:unset}
+}
+@media(max-width:520px){
+ .cookie-banner p{flex:0 1 auto}
+ .hero--split.studio-hero .hero__grid{gap:24px}
+ .hero--split.studio-hero .lead{margin-bottom:22px}
+}

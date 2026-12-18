@@ -135,7 +135,6 @@
   <form id="intake">
 
   <!-- Entrega por Web3Forms -->
-  <input type="hidden" name="access_key" value="cefe34f9-7266-4558-a8ee-f3a8ad09e6de">
   <input type="hidden" name="subject" value="Nuevo formulario (ES) — The Now Designs">
   <input type="hidden" name="from_name" value="The Now Designs · formulario">
   <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none!important">
@@ -464,10 +463,10 @@
   </div>
 
   <div class="actions">
-    <button type="submit" class="btn-primary" id="submitBtn">Enviar mis respuestas <span aria-hidden="true">→</span></button>
+    <button type="submit" class="btn-primary" id="submitBtn">Abrir borrador de correo <span aria-hidden="true">→</span></button>
     <button type="button" class="btn-ghost" onclick="downloadAnswers()">⬇ Descargar</button>
     <button type="button" class="btn-ghost" onclick="window.print()">🖨 Guardar PDF</button>
-    <p class="note" id="formNote">Toca <strong>Enviar mis respuestas</strong> y me llegan directo. Te respondo el mismo día. Después solo me mandas tus fotos y tu logo por WhatsApp o correo. 🍒</p>
+    <p class="note" id="formNote">Abre el borrador. Si es demasiado largo, descarga tus respuestas, adjúntalas al correo y pulsa Enviar.</p>
   </div>
   </form>
 
@@ -557,52 +556,21 @@
     return data;
   }
 
-  // ---- enviar las respuestas directo por Web3Forms (las fotos se mandan aparte) ----
   var intakeForm = document.getElementById('intake');
   intakeForm.addEventListener('submit', function(e){
     e.preventDefault();
-    var btn = document.getElementById('submitBtn');
-    var note = document.getElementById('formNote');
-    var original = btn.innerHTML;
-    btn.disabled = true; btn.innerHTML = 'Enviando…';
-    note.textContent = '';
-
-    var fd = new FormData(intakeForm);
-    fd.set('Fecha', document.getElementById('f_date').value || '');
-    if (uploaded.length){
-      fd.append('Fotos por enviar aparte', uploaded.map(function(f){ return f.name; }).join(', '));
-    }
-
-    fetch('https://api.web3forms.com/submit', { method:'POST', body: fd })
-      .then(function(r){ return r.json(); })
-      .then(function(json){
-        if (json.success){ showSuccess(); }
-        else { throw new Error(json.message || 'Error'); }
-      })
-      .catch(function(){
-        btn.disabled = false; btn.innerHTML = original;
-        note.innerHTML = '⚠️ Algo falló al enviar. Usa <strong>Descargar</strong> y mándamelo a ' +
-          '<a href="mailto:aiden@thenowdesigns.com">aiden@thenowdesigns.com</a>, o intenta de nuevo.';
-      });
+    var fields = new FormData(intakeForm);
+    if (fields.get('botcheck')) return;
+    var lines = [];
+    fields.forEach(function(value, label){
+      if (value && typeof value === 'string' && !['subject','from_name','botcheck'].includes(label)) lines.push(label + ': ' + value);
+    });
+    var text = lines.join('\n');
+    var body = text.length > 1100 ? 'Usa Descargar para adjuntar tus respuestas.' : text;
+    document.getElementById('formNote').textContent = 'Abre el borrador. Si es demasiado largo, descarga tus respuestas, adjúntalas al correo y pulsa Enviar.';
+    window.location.href = 'mailto:venditurex@gmail.com?subject=' + encodeURIComponent('Consulta para The Now Designs') + '&body=' + encodeURIComponent(body);
   });
 
-  function showSuccess(){
-    intakeForm.style.display = 'none';
-    var files = uploaded.length
-      ? ' (los ' + uploaded.length + ' archivo' + (uploaded.length>1?'s':'') + ' que elegiste: ' + uploaded.map(function(f){return f.name;}).join(', ') + ')'
-      : '';
-    var card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML =
-      '<span class="step">Listo</span>' +
-      '<h2>¡Gracias! Tus respuestas ya van en camino 🍒</h2>' +
-      '<p class="sub">Las recibí y te respondo el mismo día con tu presupuesto.</p>' +
-      '<p style="font-size:14.5px"><strong>Último paso — tus fotos y tu logo.</strong> Mándamelos' + files +
-      ' por WhatsApp o a <a href="mailto:aiden@thenowdesigns.com?subject=Mis%20fotos%20y%20logo" style="color:var(--cherry-deep);font-weight:600">aiden@thenowdesigns.com</a>' +
-      ' y empiezo de inmediato.</p>';
-    intakeForm.parentNode.insertBefore(card, intakeForm.nextSibling);
-    window.scrollTo({ top:0, behavior:'smooth' });
-  }
 
   function downloadAnswers(){
     const data = collectData();

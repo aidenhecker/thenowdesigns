@@ -36,7 +36,7 @@ jobs:
         env:
           VITE_SCAN_API_URL: ${{ vars.VITE_SCAN_API_URL }}
           VITE_WHOP_REPAIR_URL: ${{ vars.VITE_WHOP_REPAIR_URL }}
-          VITE_WEB3FORMS_ACCESS_KEY: ${{ vars.VITE_WEB3FORMS_ACCESS_KEY }}
+          VITE_VENDITURE_WEB3FORMS_ACCESS_KEY: ${{ vars.VITE_VENDITURE_WEB3FORMS_ACCESS_KEY }}
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload built site

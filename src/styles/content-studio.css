@@ -1,0 +1,54 @@
+.studio-hero .display { font-size:clamp(39px,5.1vw,88px); text-wrap:balance; }
+.studio-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,2.2vw,30px); }
+.studio-grid article { padding:clamp(20px,3vw,40px); border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.04); border-radius:18px; min-width:0; }
+.studio-grid article span { font-size:.72rem; letter-spacing:.14em; font-weight:700; }
+.studio-grid article h3 { margin:16px 0 10px; font-size:clamp(1.2rem,2vw,1.7rem); }
+.studio-grid article p { margin:0; line-height:1.6; }
+.studio-process { background:#37131e; color:#fff3e8; }
+#tnd-form select { width:100%; font:inherit; padding:12px 16px; border-radius:9px; border:1px solid rgba(21,20,15,.26); background:#fffaf0; color:#15140f; }
+@media(max-width:760px){.studio-grid {grid-template-columns:1fr}.studio-hero .display {font-size:clamp(33px,8.8vw,62px)}}
+@media(prefers-reduced-motion:reduce){.studio-hero .hero__visual,.studio-grid article {animation:none;transition:none;}}
+.studio-hero .hero__frame.studio-moment {background:#17090f;isolation:isolate;border-radius:20px;aspect-ratio:4/3}
+.studio-hero .studio-moment .hero__video {background:#17090f;object-position:79% center}
+.studio-hero .studio-moment.is-3d-ready .hero__video {opacity:.66}
+.studio-hero .studio-moment .hero__canvas {z-index:1;}
+@media(prefers-reduced-motion:no-preference){
+ .studio-hero .studio-moment:not(.is-3d-ready) .hero__video {animation:studio-moment-in 1.25s cubic-bezier(.18,.83,.32,1) both}
+ @keyframes studio-moment-in {from{transform:scale(1.045)} to{transform:scale(1)}}
+ .studio-hero .display[data-kinetic] .kl {transform:translateY(.14em);transition-duration:.35s,.55s;transition-delay:calc(var(--i) * 14ms)}
+ .studio-hero .display[data-kinetic].in .kl {transform:none}
+}
+@media(max-width:760px){.studio-hero .hero__frame.studio-moment{aspect-ratio:16/10}}
+.hero--split.studio-hero {background:radial-gradient(ellipse at 82% 34%,#ffe2dc 0,transparent 52%),#f7f2ee;}
+.hero--split.studio-hero .hero__visual {margin-top:0}
+@media(min-width:900px){
+ .hero--split.studio-hero .hero__grid{grid-template-columns:1fr 1.08fr;max-width:1260px;gap:clamp(28px,5vw,84px)}
+ .hero--split.studio-hero .hero__copy{text-align:left}
+ .hero--split.studio-hero h1,.hero--split.studio-hero .lead{margin-inline:0}
+ .hero--split.studio-hero .hero__cta{justify-content:flex-start}
+ .hero--split.studio-hero .hero__media{width:100%;max-width:unset}
+}
+@media(max-width:520px){
+ .cookie-banner p{flex:0 1 auto}
+ .hero--split.studio-hero .hero__grid{gap:24px}
+ .hero--split.studio-hero .lead{margin-bottom:22px}
+}
+.studio-sound{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;font-size:.82rem;color:#3f262e}
+.studio-sound__button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 13px;border:1px solid #ad9395;border-radius:99px;background:#fff9f6;color:#30171e;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}
+.studio-sound__button:focus-visible{outline:2px solid #97183b;outline-offset:3px}
+.studio-sound__indicator{display:inline-flex;align-items:center;gap:2px;height:14px}
+.studio-sound__indicator i{inline-size:2px;block-size:5px;background:currentColor;border-radius:2px}
+.studio-sound__indicator i:nth-child(2){block-size:9px}
+.studio-sound__indicator.is-playing{color:#a01842}
+@media(prefers-reduced-motion:no-preference){
+ .studio-sound__indicator.is-playing i{animation:studio-eq .72s ease-in-out infinite alternate}
+ .studio-sound__indicator.is-playing i:nth-child(2){animation-delay:.17s}
+ .studio-sound__indicator.is-playing i:nth-child(3){animation-delay:.3s}
+ @keyframes studio-eq{from{transform:scaleY(.5)}to{transform:scaleY(1.4)}}
+}
+@media(min-width:900px){.studio-sound{justify-content:flex-start}}
+.studio-hero-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;visibility:hidden}
+.studio-hero-film.is-visible{visibility:visible}
+.studio-film-caption{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-block:8px 0;text-align:center}
+.studio-film-caption__note{font-size:.75rem;color:#513842}
+@media(prefers-reduced-motion:reduce){.studio-hero .studio-moment .hero__video{animation:none}}

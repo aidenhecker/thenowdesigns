@@ -1,6 +1,13 @@
 # thenowdesigns
 
-Visuals, Art and Design.
+Short-form ads, product demos, and social content.
+
+## Contact routing
+
+The inquiry form opens a prefilled email to venditurex@gmail.com by default.
+To enable in-page submission, create a Web3Forms key for that mailbox and set
+the GitHub Actions variable `VITE_VENDITURE_WEB3FORMS_ACCESS_KEY`. Do not
+reuse the legacy key. Verify delivery in that inbox with a test before launch.
 
 ## Website leak scanner
 
@@ -17,3 +24,22 @@ the report for scope confirmation and receive checkout afterward.
 Copy `.env.example` to `.env.local` for local configuration. Never place a
 private provider key in a `VITE_` variable because those values ship to the
 browser.
+
+## Hero film and contact validation
+
+The homepage uses a static poster and does not request the rendered Blender film
+until play is clicked. The film is silent and separate from the optional soundtrack.
+
+The inquiry form runs a small C++ validator compiled to WebAssembly on the first
+submit attempt. If the module or WebAssembly is unavailable, the TypeScript
+equivalent checks the same fields. This is client-side validation only. Delivery
+still uses the configured provider or the prefilled email draft described above.
+
+Rebuild the module from `tools/contact-validator.cpp` with a Zig compiler that
+supports the C++ frontend and wasm32-freestanding target:
+
+```sh
+zig build-lib tools/contact-validator.cpp -target wasm32-freestanding \
+  -O ReleaseSmall -dynamic --export=validate --export=get_buffer --export-memory \
+  -femit-bin=public/wasm/contact-validator.wasm
+```

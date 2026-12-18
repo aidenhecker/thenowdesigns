@@ -129,7 +129,6 @@
   <form id="intake">
 
   <!-- Web3Forms delivery -->
-  <input type="hidden" name="access_key" value="cefe34f9-7266-4558-a8ee-f3a8ad09e6de">
   <input type="hidden" name="subject" value="New custom design brief — The Now Designs">
   <input type="hidden" name="from_name" value="The Now Designs intake form">
   <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none!important">
@@ -468,10 +467,10 @@
   </div>
 
   <div class="actions">
-    <button type="submit" class="btn-primary" id="submitBtn">Send my brief <span aria-hidden="true">→</span></button>
+    <button type="submit" class="btn-primary" id="submitBtn">Open email draft <span aria-hidden="true">→</span></button>
     <button type="button" class="btn-ghost" onclick="downloadAnswers()">⬇ Download a copy</button>
     <button type="button" class="btn-ghost" onclick="window.print()">🖨 Print / PDF</button>
-    <p class="note" id="formNote">Click <strong>Send my brief</strong> and your answers come straight to us. We'll reply the same day with your custom estimate.</p>
+    <p class="note" id="formNote">Open the email draft. If it is too long, download your answers and attach them, then press Send.</p>
   </div>
   </form>
 
@@ -490,53 +489,21 @@
     inp.addEventListener('input', function(){ span.textContent = inp.value.toUpperCase(); });
   });
 
-  // ---- submit the brief to us via Web3Forms (text answers; photos are emailed separately) ----
   var intakeForm = document.getElementById('intake');
   intakeForm.addEventListener('submit', function(e){
     e.preventDefault();
-    var btn = document.getElementById('submitBtn');
-    var note = document.getElementById('formNote');
-    var original = btn.innerHTML;
-    btn.disabled = true; btn.innerHTML = 'Sending…';
-    note.textContent = '';
-
-    var fd = new FormData(intakeForm);
-    fd.set('Date', document.getElementById('f_date').value || '');
-    // file uploads aren't transmitted (no name on the picker) — list the chosen files so we know what to expect
-    if (uploaded.length){
-      fd.append('Photos to be emailed separately', uploaded.map(function(f){ return f.name; }).join(', '));
-    }
-
-    fetch('https://api.web3forms.com/submit', { method:'POST', body: fd })
-      .then(function(r){ return r.json(); })
-      .then(function(json){
-        if (json.success){ showSuccess(); }
-        else { throw new Error(json.message || 'Submission failed'); }
-      })
-      .catch(function(){
-        btn.disabled = false; btn.innerHTML = original;
-        note.innerHTML = '⚠️ Something went wrong sending your brief. Please use <strong>Download a copy</strong> and email it to ' +
-          '<a href="mailto:aiden@thenowdesigns.com">aiden@thenowdesigns.com</a>, or try again.';
-      });
+    var fields = new FormData(intakeForm);
+    if (fields.get('botcheck')) return;
+    var lines = [];
+    fields.forEach(function(value, label){
+      if (value && typeof value === 'string' && !['subject','from_name','botcheck'].includes(label)) lines.push(label + ': ' + value);
+    });
+    var text = lines.join('\n');
+    var body = text.length > 1100 ? 'Use Download a copy to attach your answers.' : text;
+    document.getElementById('formNote').textContent = 'Open the email draft. If it is too long, download your answers and attach them, then press Send.';
+    window.location.href = 'mailto:venditurex@gmail.com?subject=' + encodeURIComponent('Project brief for The Now Designs') + '&body=' + encodeURIComponent(body);
   });
 
-  function showSuccess(){
-    intakeForm.style.display = 'none';
-    var files = uploaded.length
-      ? ' (the ' + uploaded.length + ' file' + (uploaded.length>1?'s':'') + ' you selected: ' + uploaded.map(function(f){return f.name;}).join(', ') + ')'
-      : '';
-    var card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML =
-      '<span class="step">Done</span>' +
-      '<h2>Thank you — your brief is on its way 🍒</h2>' +
-      '<p class="sub">We\'ve received your answers and will reply the same day with your custom estimate.</p>' +
-      '<p style="font-size:14.5px"><strong>One last step — your photos &amp; logo.</strong> Email them' + files +
-      ' to <a href="mailto:aiden@thenowdesigns.com?subject=My%20photos%20%26%20logo" style="color:var(--cherry-deep);font-weight:600">aiden@thenowdesigns.com</a>' +
-      ' (or text them to us) and we\'ll get started right away.</p>';
-    intakeForm.parentNode.insertBefore(card, intakeForm.nextSibling);
-    window.scrollTo({ top:0, behavior:'smooth' });
-  }
 
   // ---- file upload (client-side previews; files stay on device) ----
   var uploaded = [];           // {name, size}

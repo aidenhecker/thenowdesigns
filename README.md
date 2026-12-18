@@ -27,8 +27,9 @@ browser.
 
 ## Hero film and contact validation
 
-The homepage uses a static poster and does not request the rendered Blender film
-until play is clicked. The film is silent and separate from the optional soundtrack.
+The homepage shows a static poster first. The silent Blender film plays once
+when it enters view, unless reduced motion or data saver is enabled. Manual
+playback remains available independently of the optional soundtrack.
 
 The inquiry form runs a small C++ validator compiled to WebAssembly on the first
 submit attempt. If the module or WebAssembly is unavailable, the TypeScript

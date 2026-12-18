@@ -27,7 +27,7 @@ export default function Nav() {
   return (
     <nav className={'nav' + (scrolled ? ' scrolled' : '')} id="nav">
       <Link to="/" className="brand" aria-label="The Now Designs">
-        The N<span className="cherry-o" aria-hidden="true"></span>w Designs
+        <span className="brand-wordmark">The N<span className="cherry-o" aria-hidden="true"></span>w Designs</span>
         <span className="brand-dot live-dot" aria-hidden="true"></span>
       </Link>
       <div className={'nav-links' + (open ? ' open' : '')} id="navlinks">

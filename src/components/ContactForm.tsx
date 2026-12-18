@@ -1,19 +1,26 @@
 import { useState, type FormEvent } from 'react'
 import { CONTACT_EMAIL, CONTACT_KEY, inquiryMailto } from '../lib/contact'
+import { inquiryError } from '../lib/inquiryValidation'
 
 const NEEDS = ['Short-form ads', 'Product demos', 'Social content', 'Creative concepts']
 
 export default function ContactForm() {
   const [sending, setSending] = useState(false)
+  const [checking, setChecking] = useState(false)
   const [status, setStatus] = useState({ msg: '', cls: '' })
   const [draft, setDraft] = useState('')
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (sending) return
+    if (sending || checking) return
     const form = e.currentTarget
     const data = new FormData(form)
     if (data.get('botcheck')) return
+    setChecking(true)
+    setStatus({ msg: '', cls: '' })
+    const error = await inquiryError(data).catch(() => 'Couldn’t check the form. Try again or email us directly.')
+    setChecking(false)
+    if (error) { setStatus({ msg: error, cls: 'err' }); return }
     const subject = 'Content inquiry from The Now Designs'
     const body = Array.from(data.entries())
       .filter(([key, value]) => key !== 'botcheck' && String(value).trim())
@@ -60,7 +67,7 @@ export default function ContactForm() {
         <select id="f-need" name="Project type" defaultValue="" required><option value="" disabled>Choose a content format</option>{NEEDS.map(n => <option key={n}>{n}</option>)}</select>
       </div>
       <div className="field"><label htmlFor="f-msg">Tell us about the project</label><textarea id="f-msg" name="Message" placeholder="What are you promoting, and when do you need it?" required maxLength={1200} /></div>
-      <button type="submit" className="btn btn--cherry btn--lg" disabled={sending}><span className="btn__label">{sending ? 'Sending…' : CONTACT_KEY ? 'Send inquiry' : 'Open email draft'}</span> <span className="arrow">→</span></button>
+      <button type="submit" className="btn btn--cherry btn--lg" disabled={sending || checking}><span className="btn__label">{checking ? 'Checking…' : sending ? 'Sending…' : CONTACT_KEY ? 'Send inquiry' : 'Open email draft'}</span> <span className="arrow">→</span></button>
       <p className="form-note">{CONTACT_KEY ? 'Share a few details and we can suggest a first cut.' : 'This opens your email app. Nothing is sent until you hit Send.'}</p>
       <p className={'form-status ' + status.cls} role="status" aria-live="polite">{status.msg}</p>
       {draft && <a href={draft}>Open your draft again</a>}

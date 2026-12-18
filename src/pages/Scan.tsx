@@ -3,6 +3,7 @@ import { Head } from 'vite-react-ssg'
 import { Link } from 'react-router-dom'
 import { type ScanReport, ScanError, scanSite } from '../lib/siteScan'
 import '../styles/scan.css'
+import { inquiryMailto } from '../lib/contact'
 
 const SCAN_STAGES = [
   'Opening the page on a mobile-sized screen',
@@ -12,10 +13,6 @@ const SCAN_STAGES = [
   'Reading security and trust signals',
   'Ranking the highest-impact verified leaks',
 ]
-
-const WEB3FORMS_KEY =
-  (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undefined)?.trim() ||
-  'cefe34f9-7266-4558-a8ee-f3a8ad09e6de'
 
 function scoreTone(score: number | null): string {
   if (score === null) return 'is-na'
@@ -39,80 +36,8 @@ function humanDate(value: string): string {
 }
 
 function RepairRequestForm({ report }: { report: ScanReport }) {
-  const [sending, setSending] = useState(false)
-  const [status, setStatus] = useState<{ type: '' | 'ok' | 'err'; message: string }>({
-    type: '',
-    message: '',
-  })
-
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const form = event.currentTarget
-    setSending(true)
-    setStatus({ type: '', message: '' })
-
-    try {
-      const response = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        body: new FormData(form),
-      })
-      const payload = (await response.json()) as { success?: boolean; message?: string }
-      if (!response.ok || !payload.success) throw new Error(payload.message || 'Request failed')
-
-      form.reset()
-      setStatus({
-        type: 'ok',
-        message: 'You’re in. We’ll verify the repair scope and send the secure Whop checkout.',
-      })
-    } catch {
-      setStatus({
-        type: 'err',
-        message: 'That did not send. Email aiden@thenowdesigns.com with your website and we’ll pick it up.',
-      })
-    } finally {
-      setSending(false)
-    }
-  }
-
-  return (
-    <form className="scan-repair-form" onSubmit={onSubmit}>
-      <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
-      <input type="hidden" name="subject" value={`Repair Sprint request — ${report.hostname}`} />
-      <input type="hidden" name="from_name" value="The Now Designs website scanner" />
-      <input type="hidden" name="Website" value={report.finalUrl} />
-      <input type="hidden" name="Automated score" value={`${report.overall}/100`} />
-      <input
-        type="hidden"
-        name="Verified issues"
-        value={report.issues.map((issue) => `${issue.severity}: ${issue.title}`).join(' | ') || 'No automated failures'}
-      />
-      <input
-        type="checkbox"
-        name="botcheck"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-        style={{ display: 'none' }}
-      />
-      <div className="scan-repair-form__row">
-        <div className="scan-field">
-          <label htmlFor="repair-name">Your name</label>
-          <input id="repair-name" name="name" autoComplete="name" required />
-        </div>
-        <div className="scan-field">
-          <label htmlFor="repair-email">Work email</label>
-          <input id="repair-email" type="email" name="email" autoComplete="email" required />
-        </div>
-      </div>
-      <button type="submit" className="btn btn--cherry btn--lg scan-repair-form__button" disabled={sending}>
-        {sending ? 'Claiming your slot…' : 'Claim my Repair Sprint'} <span className="arrow">→</span>
-      </button>
-      <p className="scan-repair-form__note">No charge yet. We verify the scope first, then send the Whop checkout.</p>
-      <p className={`scan-repair-form__status ${status.type}`} role="status" aria-live="polite">
-        {status.message}
-      </p>
-    </form>
-  )
+  const body = 'Website: ' + report.finalUrl + '\r\n\r\nQuestions: '
+  return <a className="btn btn--cherry" href={inquiryMailto('Question about my website scan', body)}>Open email draft <span className="arrow">→</span></a>
 }
 
 function RepairOffer({ report }: { report: ScanReport }) {
@@ -336,7 +261,7 @@ export default function Scan() {
           <p>{error}</p>
           <div className="scan-error__actions">
             <button className="btn btn--cherry" type="button" onClick={retry}>Try again</button>
-            <a className="btn btn--ghost" href={`mailto:aiden@thenowdesigns.com?subject=Manual website scan&body=Website: ${encodeURIComponent(website)}`}>
+            <a className="btn btn--ghost" href={`mailto:venditurex@gmail.com?subject=Manual website scan&body=Website: ${encodeURIComponent(website)}`}>
               Send it manually
             </a>
           </div>

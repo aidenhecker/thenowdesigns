@@ -1,6 +1,13 @@
 # thenowdesigns
 
-Visuals, Art and Design.
+Short-form ads, product demos, and social content.
+
+## Contact routing
+
+The inquiry form opens a prefilled email to venditurex@gmail.com by default.
+To enable in-page submission, create a Web3Forms key for that mailbox and set
+the GitHub Actions variable `VITE_VENDITURE_WEB3FORMS_ACCESS_KEY`. Do not
+reuse the legacy key. Verify delivery in that inbox with a test before launch.
 
 ## Website leak scanner
 

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "The Now Designs — immersive 3D web studio site",
+  "description": "The Now Designs — short-form content studio",
   "scripts": {
     "dev": "vite-react-ssg dev",
     "build": "vite-react-ssg build",

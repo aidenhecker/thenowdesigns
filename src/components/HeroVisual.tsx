@@ -18,8 +18,8 @@ export default function HeroVisual() {
 
   return (
     <figure className="hero__visual hero__media" data-reveal data-d="2">
-      <div className={'hero__frame hero__frame--video' + (ready ? ' is-3d-ready' : '')}>
-        <img className="hero__video" src="/img/hero-cherry.jpg" alt="A glossy cherry — the Now Designs mark" fetchPriority="high" />
+      <div className={'hero__frame hero__frame--video studio-moment' + (ready ? ' is-3d-ready' : '')}>
+        <img className="hero__video" src="/img/studio-cherry.webp" alt="Cherries suspended around a frame of red light" fetchPriority="high" />
         {mounted && enabled && (
           <SafeBoundary>
             <Suspense fallback={null}>

@@ -1,97 +1,70 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import { CONTACT_EMAIL, CONTACT_KEY, inquiryMailto } from '../lib/contact'
 
-// Tap-to-pick options reduce mobile friction vs. an open text field.
-const NEEDS = ['Brand New Site', 'Redesign Existing Site', 'E-Commerce', 'Just Exploring']
+const NEEDS = ['Short-form ads', 'Product demos', 'Social content', 'Creative concepts']
 
-// Web3Forms AJAX submit with inline status — ports script.js form logic.
 export default function ContactForm() {
   const [sending, setSending] = useState(false)
-  const [need, setNeed] = useState('')
-  const [status, setStatus] = useState<{ msg: string; cls: '' | 'ok' | 'err' }>({ msg: '', cls: '' })
+  const [status, setStatus] = useState({ msg: '', cls: '' })
+  const [draft, setDraft] = useState('')
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (sending) return
-    if (!need) {
-      setStatus({ msg: 'Pick what you need so we can point you right.', cls: 'err' })
+    const form = e.currentTarget
+    const data = new FormData(form)
+    if (data.get('botcheck')) return
+    const subject = 'Content inquiry from The Now Designs'
+    const body = Array.from(data.entries())
+      .filter(([key, value]) => key !== 'botcheck' && String(value).trim())
+      .map(([key, value]) => key + ': ' + String(value))
+      .join('\r\n\r\n')
+    const mail = inquiryMailto(subject, body)
+    setDraft(mail)
+    if (!CONTACT_KEY) {
+      window.location.href = mail
+      setStatus({ msg: 'Your email draft is ready. Send it from your email app.', cls: '' })
       return
     }
-    const form = e.currentTarget
     setSending(true)
     setStatus({ msg: '', cls: '' })
     try {
+      data.set('access_key', CONTACT_KEY)
+      data.set('subject', subject)
+      data.set('from_name', 'The Now Designs website')
       const r = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: new FormData(form),
+        method: 'POST', headers: { Accept: 'application/json' }, body: data,
       })
-      const j = await r.json()
-      if (j.success) {
-        form.reset()
-        setNeed('')
-        setStatus({ msg: "Thanks — we'll reply today 🍒", cls: 'ok' })
-      } else {
-        setStatus({ msg: 'Hmm, that didn’t send. Email us at aiden@thenowdesigns.com', cls: 'err' })
-      }
+      const result = await r.json()
+      if (!r.ok || !result.success) throw new Error('Submission failed')
+      form.reset()
+      setDraft('')
+      setStatus({ msg: 'Thanks. Your inquiry was sent.', cls: 'ok' })
     } catch {
-      setStatus({ msg: 'Network error. Email us at aiden@thenowdesigns.com', cls: 'err' })
+      setStatus({ msg: 'The form didn’t send. You can open your email draft instead.', cls: 'err' })
     } finally {
       setSending(false)
     }
   }
 
   return (
-    <form id="tnd-form" onSubmit={onSubmit} action="https://api.web3forms.com/submit" method="POST">
-      <input type="hidden" name="access_key" value="cefe34f9-7266-4558-a8ee-f3a8ad09e6de" />
-      <input type="hidden" name="subject" value="New inquiry from thenowdesigns.com" />
-      <input type="hidden" name="from_name" value="The Now Designs website" />
-      <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: 'none' }} />
+    <form id="tnd-form" onSubmit={onSubmit}>
+      <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" hidden />
       <div className="form-row">
-        <div className="field">
-          <label htmlFor="f-first">First name</label>
-          <input id="f-first" type="text" name="First name" required />
-        </div>
-        <div className="field">
-          <label htmlFor="f-last">Last name</label>
-          <input id="f-last" type="text" name="Last name" required />
-        </div>
+        <div className="field"><label htmlFor="f-name">Name</label><input id="f-name" name="Name" type="text" autoComplete="name" required maxLength={100} /></div>
+        <div className="field"><label htmlFor="f-company">Company</label><input id="f-company" name="Company" type="text" autoComplete="organization" required maxLength={100} /></div>
       </div>
+      <div className="field"><label htmlFor="f-email">Email</label><input id="f-email" name="email" type="email" autoComplete="email" required maxLength={150} /></div>
       <div className="field">
-        <label htmlFor="f-email">Email</label>
-        <input id="f-email" type="email" name="email" required />
+        <label htmlFor="f-need">What are you making?</label>
+        <select id="f-need" name="Project type" defaultValue="" required><option value="" disabled>Choose a content format</option>{NEEDS.map(n => <option key={n}>{n}</option>)}</select>
       </div>
-      <div className="field">
-        <label id="need-label">What do you need?</label>
-        <div className="pills" role="group" aria-labelledby="need-label">
-          {NEEDS.map((n) => (
-            <button
-              type="button"
-              key={n}
-              className={'pill' + (need === n ? ' is-active' : '')}
-              aria-pressed={need === n}
-              onClick={() => {
-                setNeed(n)
-                if (status.cls === 'err') setStatus({ msg: '', cls: '' })
-              }}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-        {/* carries the pick through to Web3Forms */}
-        <input type="hidden" name="What do you need" value={need} />
-      </div>
-      <div className="field">
-        <label htmlFor="f-msg">Tell us more</label>
-        <textarea id="f-msg" name="Message" placeholder="A sentence or two about your project." />
-      </div>
-      <button type="submit" id="tnd-submit" className="btn btn--cherry btn--lg" disabled={sending}>
-        <span className="btn__label">{sending ? 'Sending…' : 'Send it'}</span> <span className="arrow">→</span>
-      </button>
-      <p className="form-note">Same-day reply — no pitch, no pressure.</p>
-      <p id="tnd-form-status" className={'form-status ' + status.cls} role="status" aria-live="polite">
-        {status.msg}
-      </p>
+      <div className="field"><label htmlFor="f-msg">Tell us about the project</label><textarea id="f-msg" name="Message" placeholder="What are you promoting, and when do you need it?" required maxLength={1200} /></div>
+      <button type="submit" className="btn btn--cherry btn--lg" disabled={sending}><span className="btn__label">{sending ? 'Sending…' : CONTACT_KEY ? 'Send inquiry' : 'Open email draft'}</span> <span className="arrow">→</span></button>
+      <p className="form-note">{CONTACT_KEY ? 'Share a few details and we can suggest a first cut.' : 'This opens your email app. Nothing is sent until you hit Send.'}</p>
+      <p className={'form-status ' + status.cls} role="status" aria-live="polite">{status.msg}</p>
+      {draft && <a href={draft}>Open your draft again</a>}
+      <noscript><a href={'mailto:' + CONTACT_EMAIL}>Email us directly</a></noscript>
     </form>
   )
 }
